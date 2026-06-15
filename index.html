@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Piano</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <div id="piano">
+      <img class="logo" src="logo.jpg" alt="Logo" />
+      
+<div class="keys">
+  <div class="key" data-note="C4"></div>
+  <div class="key black--key" data-note="C#4"></div>
+  <div class="key black--key" data-note="D#4"></div>
+  <div class="key" data-note="F4"></div>
+  <div class="key black--key" data-note="F#4"></div>
+  <div class="key black--key" data-note="G#4"></div>
+  <div class="key black--key" data-note="A#4"></div>
+
+  <div class="key" data-note="C5"></div>
+  <div class="key black--key" data-note="C#5"></div>
+  <div class="key black--key" data-note="D#5"></div>
+  <div class="key" data-note="F5"></div>
+  <div class="key black--key" data-note="F#5"></div>
+  <div class="key black--key" data-note="G#5"></div>
+  <div class="key black--key" data-note="A#5"></div>
+
+  <div class="key" data-note="C6"></div>
+  <div class="key black--key" data-note="C#6"></div>
+  <div class="key black--key" data-note="D#6"></div>
+  <div class="key" data-note="F6"></div>
+  <div class="key black--key" data-note="F#6"></div>
+  <div class="key black--key" data-note="G#6"></div>
+  <div class="key black--key" data-note="A#6"></div>
+</div>
+</div>
+<script>
+  // हर म्यूज़िकल नोट की फ्रीक्वेंसी (Hz में)
+  const notes = {
+    "C4": 261.63, "C#4": 277.18, "D#4": 311.13, "F4": 349.23, "F#4": 369.99, "G#4": 415.30, "A#4": 466.16,
+    "C5": 523.25, "C#5": 554.37, "D#5": 622.25, "F5": 698.46, "F#5": 739.99, "G#5": 830.61, "A#5": 932.33,
+    "C6": 1046.50, "C#6": 1108.73, "D#6": 1244.51, "F6": 1396.91, "F#6": 1479.98, "G#6": 1661.22, "A#6": 1864.66
+  };
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(frequency) {
+    if (!frequency) return;
+    
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    oscillator.type = 'triangle'; // पियानो जैसी सॉफ्ट आवाज़ के लिए 'triangle' या 'sine' रखें
+    oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+    
+    // आवाज़ को स्मूथली बंद करने के लिए (fade out)
+    gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + 0.5);
+  }
+
+  // सभी कीज़ पर क्लिक इवेंट लगाना
+  // सभी कीज़ पर क्लिक और टच दोनों इवेंट लगाना
+document.querySelectorAll('.key').forEach(key => {
+  // फोन के लिए (Touch)
+  key.addEventListener('touchstart', (e) => {
+    e.preventDefault(); // स्क्रीन को हिलने से रोकने के लिए
+    const note = key.getAttribute('data-note');
+    playTone(notes[note]);
+  });
+
+  // पीसी के लिए (Mouse Click)
+  key.addEventListener('mousedown', () => {
+    const note = key.getAttribute('data-note');
+    playTone(notes[note]);
+  });
+});
+</script>
+</body>
+</html>
